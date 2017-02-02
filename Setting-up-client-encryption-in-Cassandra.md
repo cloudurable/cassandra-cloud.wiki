@@ -45,4 +45,5 @@ client_encryption_options:
 * Carpenter, Jeff; Hewitt, Eben (2016-06-29). ***Cassandra: The Definitive Guide: Distributed Data at Web Scale.*** O'Reilly Media. 
 * https://developer.jboss.org/wiki/KeystoreFormatsJKSAndPEMCheatsheet
 * http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html#CreateKeystore
+* https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/FIPS.html
 
