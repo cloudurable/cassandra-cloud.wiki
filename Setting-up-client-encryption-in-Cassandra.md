@@ -144,6 +144,30 @@ openssl pkcs12 -in "$PKS_KEY_STORE" -nodes -nocerts -out "$KEY_STORE_PATH/${CLUS
 
 ```
 
+Here are the files that get generated.
+
+#### 
+```
+$ pwd
+~/github/cassandra-image
+
+$ ls resources/opt/cassandra/conf/certs/
+CLIENT_test_PUBLIC.cer		cassandra.pks12.keystore	test_CLIENT.key.pem
+CLUSTER_test_PUBLIC.cer		cassandra.truststore
+cassandra.keystore		test_CLIENT.cer.pem
+```
+
+* CLIENT_test_PUBLIC.cer     public client key for the test cluster.	
+* cassandra.pks12.keystore   PKS12 keystore for client used to generate pem
+* test_CLIENT.key.pem        Client key in pem format used by csqlsh
+* CLUSTER_test_PUBLIC.cer    public cluster key for the test cluster
+* cassandra.truststore       Trust store used by cassandra
+* cassandra.keystore         Key store used by cassandra
+* test_CLIENT.cer.pem        Client key in pem format used by csqlsh
+
+For the cassandra_image project, these files are copied to /opt/cassandra/conf/cert.
+
+
 ## Use the keys that we setup.
 
 As part of the provision script for [cassandra_image](https://github.com/cloudurable/cassandra-image). We added the following:
@@ -171,6 +195,32 @@ fi
 
 This will copy the certs to the right location if you generated a folder in resources (cassandra_image/resources/opt/cassandra/conf/cert), which the last [script that we covered does](setupkeys-cassandra-security.sh).
 
+
+## Configure Cassandra to use the keys.
+
+#### /opt/cassandra/conf
+```
+server_encryption_options:
+    internode_encryption: all
+    keystore: conf/certs/cassandra.keystore
+    keystore_password: cassandra
+    truststore: conf/certs/cassandra.truststore
+    truststore_password: cassandra
+    # More advanced defaults below:
+    protocol: TLS
+
+client_encryption_options:
+    enabled: true
+    # If enabled and optional is set to true encrypted and unencrypted connections are handled.
+    optional: false
+    keystore: conf/certs/cassandra.keystore
+    keystore_password: cassandra
+    truststore: conf/certs/cassandra.truststore
+    truststore_password: cassandra
+    require_client_auth: true
+    protocol: TLS
+
+```
 
 #### References
 
