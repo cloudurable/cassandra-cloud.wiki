@@ -104,9 +104,8 @@ openssl pkcs12 -in "$PKS_KEY_STORE" -nodes -nocerts -out "${CLUSTER_NAME}_CLIENT
 
 ```
 
-The [keytool](https://docs.oracle.com/javase/8/docs/technotes/tools/unix/keytool.html) utility ships with Java SDK. 
+The [keytool](https://docs.oracle.com/javase/8/docs/technotes/tools/unix/keytool.html) utility ships with Java SDK. We use this keytool command to create the cluster key. Let's break down the script that generates the keys and certificates.
 
-We use this keytool command to create the cluster key.
 #### Create the cluster key 
 ```
 keytool -genkey -keyalg RSA -alias "${CLUSTER_NAME}_CLUSTER" -keystore "$KEY_STORE" -storepass "$PASSWORD" -keypass "$PASSWORD" \
