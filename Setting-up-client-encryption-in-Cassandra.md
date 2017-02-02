@@ -165,7 +165,7 @@ cassandra.keystore		test_CLIENT.cer.pem
 * cassandra.keystore         Key store used by cassandra
 * test_CLIENT.cer.pem        public client key in pem format used by csqlsh
 
-For the [cassandra_image](https://github.com/cloudurable/cassandra-image) project, these files are copied to `/opt/cassandra/conf/cert`.
+For the [cassandra_image](https://github.com/cloudurable/cassandra-image) project, these files are copied to `/opt/cassandra/conf/cert`. To learn more about our Vagrant project see [Setting up a Cassandra cluster with cassandra image and cassandra cloud project with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html).
 
 
 ## Use the keys that we setup.
