@@ -170,3 +170,15 @@ Only the config files.
 
 
 
+#### C1 cassandra_client_truststore_password
+
+`cassandra_client_truststore_password` default value is "AUTO" and defaults to `cassandra_client_keystore_password`.
+
+#### C1 cassandra_cluster_truststore_password
+
+`cassandra_cluster_truststore_password` default value is "AUTO" and defaults to `cassandra_cluster_keystore_password`.
+
+
+
+
+
