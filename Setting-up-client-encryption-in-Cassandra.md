@@ -13,9 +13,36 @@ Cassandra’s has essential security features: authentication, role-based author
 This article will focus just on setting up encryption for the Cassandra `client transport` (CQL).
 
 
+#### Setting up client config
 
+The client transport encryption protects data as it moves from clients to server nodes in the cluster. 
+
+The `client_encryption_options` are stored in the cassandra.yaml.
+
+
+```
+
+# enable or disable client/server encryption.
+client_encryption_options:
+    enabled: false
+    # If enabled and optional is set to true encrypted and unencrypted connections are handled.
+    optional: false
+    keystore: conf/.keystore
+    keystore_password: cassandra
+    require_client_auth: false
+    # Set trustore and truststore_password if require_client_auth is true
+    # truststore: conf/.truststore
+    # truststore_password: cassandra
+    protocol: TLS
+    algorithm: SunX509
+    store_type: JKS
+    cipher_suites: [TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDH_anon_WITH_AES_256_CBC_SHA]
+
+```
 
 #### References
 
 * Carpenter, Jeff; Hewitt, Eben (2016-06-29). ***Cassandra: The Definitive Guide: Distributed Data at Web Scale.*** O'Reilly Media. 
+* https://developer.jboss.org/wiki/KeystoreFormatsJKSAndPEMCheatsheet
+* http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html#CreateKeystore
 
