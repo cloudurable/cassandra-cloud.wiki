@@ -47,5 +47,15 @@ Add four variables to `cassandra cloud`, namely, `concurrent_writes`, `concurren
 Ditto `concurrent_counter_writes`.
 
 
+## B2 concurrent_materialized_view_writes
+
+Add new variable called `concurrent_materialized_view_writes`. If set to "AUTO", it will be the smaller of `concurrent_writes` or `concurrent_reads`.
+
+## C1 memtable_allocation_type
+
+Add new variable called `memtable_allocation_type` which defaults to "AUTO". If "AUTO", if on linux defaults to "offheap_objects" but if on other OS defaults to `offheap_buffers`.
+
+Since we are targeting Linux, we can make the default template always use `offheap_objects` for now.
+
 
 
