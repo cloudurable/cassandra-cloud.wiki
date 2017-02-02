@@ -133,12 +133,14 @@ Add variable called `concurrent_compactors` if set to "AUTO", it will be set to 
 
 #### C1 stream_throughput_outbound_megabits_per_sec
 
+```
 # Throttles all outbound streaming file transfers on this node to the
 # given total throughput in Mbps. This is necessary because Cassandra does
 # mostly sequential IO when streaming data during bootstrap or repair, which
 # can lead to saturating the network connection and degrading rpc performance.
 # When unset, the default is 200 Mbps or 25 MB/s.
 # stream_throughput_outbound_megabits_per_sec: 200
+```
 
 We could add this and have it auto adjust to 25% of the NiC card speed attached. 
 For now 25 MB is ok. 
