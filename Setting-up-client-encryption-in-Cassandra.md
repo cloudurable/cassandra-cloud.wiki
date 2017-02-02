@@ -159,13 +159,13 @@ cassandra.keystore		test_CLIENT.cer.pem
 
 * CLIENT_test_PUBLIC.cer     public client key for the test cluster.	
 * cassandra.pks12.keystore   PKS12 keystore for client used to generate pem
-* test_CLIENT.key.pem        Client key in pem format used by csqlsh
+* test_CLIENT.key.pem        private client key in pem format used by csqlsh
 * CLUSTER_test_PUBLIC.cer    public cluster key for the test cluster
 * cassandra.truststore       Trust store used by cassandra
 * cassandra.keystore         Key store used by cassandra
-* test_CLIENT.cer.pem        Client key in pem format used by csqlsh
+* test_CLIENT.cer.pem        public client key in pem format used by csqlsh
 
-For the cassandra_image project, these files are copied to /opt/cassandra/conf/cert.
+For the [cassandra_image](https://github.com/cloudurable/cassandra-image) project, these files are copied to `/opt/cassandra/conf/cert`.
 
 
 ## Use the keys that we setup.
