@@ -145,6 +145,10 @@ Add variable called `concurrent_compactors` if set to "AUTO", it will be set to 
 We could add this and have it auto adjust to 25% of the NiC card speed attached. 
 For now 25 MB is ok. 
 
+#### Add password of default cassandra user (as part of config)
+
+Add password of default cassandra user (as part of config).
+Image tool should create Linux user cassandra and only this user can see /opt/conf/ files. 
 
 
 
