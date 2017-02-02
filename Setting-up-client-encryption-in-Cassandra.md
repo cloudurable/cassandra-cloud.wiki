@@ -19,7 +19,7 @@ Cassandra is written in Java. Java defines the JSSE framework which in turn uses
 
 If any of the above is new to you, please take a few minutes to read through the [TLS/SSL Java guide] (http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html). 
 
-#### Setting up client config
+## Setting up client config
 
 The client transport encryption protects data as it moves from clients to server nodes in the cluster. 
 
@@ -47,6 +47,7 @@ client_encryption_options:
 
 ```
 
+## Setup keys
 Before we go into the details of setting up the cassandra.yaml file, let's create some trust stores, key stores, and export some keys. The following script generates cluster and client keys.
 
 #### setupkeys-cassandra-security.sh 
@@ -142,6 +143,34 @@ openssl pkcs12 -in "$PKS_KEY_STORE" -nokeys -out "$KEY_STORE_PATH/${CLUSTER_NAME
 openssl pkcs12 -in "$PKS_KEY_STORE" -nodes -nocerts -out "$KEY_STORE_PATH/${CLUSTER_NAME}_CLIENT.key.pem" -passin pass:cassandra
 
 ```
+
+## Use the keys that we setup.
+
+As part of the provision script for [cassandra_image](https://github.com/cloudurable/cassandra-image). We added the following:
+
+#### cassandra-image/scripts/040-install-certs.sh
+```
+#!/bin/bash
+
+set -e
+
+DESTINATION_DIRECTORY=/opt/cassandra/conf/certs
+SOURCE_DIRECTORY="~/resources$DESTINATION_DIRECTORY"
+
+if [ -d "$SOURCE_DIRECTORY" ]; then
+    mkdir -p "$DESTINATION_DIRECTORY"
+
+    cp -r "$SOURCE_DIRECTORY" "$DESTINATION_DIRECTORY"
+fi
+
+
+if [ ! -d "$SOURCE_DIRECTORY" ]; then
+    echo "UNABLE TO INSTALL CERTS AS THEY WERE NOT FOUND"
+fi
+```
+
+This will copy the certs to the right location if you generated a folder in resources (cassandra_image/resources/opt/cassandra/conf/cert), which the last [script that we covered does](setupkeys-cassandra-security.sh).
+
 
 #### References
 
