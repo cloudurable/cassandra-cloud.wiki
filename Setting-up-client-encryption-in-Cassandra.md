@@ -10,12 +10,14 @@ The Payment Card Industry Data Security Standard (PCI DSS), or U.S. Sarbanes-Oxl
 Another area of concern is authorization, and encrypted data at rest.
 Cassandra’s has essential security features: authentication, role-based authorization, transport encryption (JMX, client transport, cluster transport), as well as data at rest encryption (encrypting SSTables).
 
-This article will focus just on setting up encryption for the Cassandra `client transport` (CQL).
+This article will focus just on setting up encryption for the Cassandra `client transport` (CQL) and the `cluster transport`.
 
-Data that travels over the `client transport` across a network could be accessed by someone you don't want accessing said data with tools like wire shark. If data includes private information, SSN number, credentials (password, username), credit card numbers or account numbers, then we want to make that data unintelligible to any and all 3rd parties. This is especially important if we don't control the network. You can also use TLS to make sure the data has not been tampered with whilst traveling the network. The Secure Sockets Layer (SSL) and Transport Layer Security (TLS) protocols are designed to provide these features (SSL is the old name for what became TLS but many people still refer to TLS as SSL).
+#### Encrypting the transports
+Data that travels over the `client transport` across a network could be accessed by someone you don't want accessing said data with tools like wire shark. If data includes private information, SSN number, credentials (password, username), credit card numbers or account numbers, then we want to make that data unintelligible (encrypted) to any and all 3rd parties. This is especially important if we don't control the network. You can also use TLS to make sure the data has not been tampered with whilst traveling the network. The Secure Sockets Layer (SSL) and Transport Layer Security (TLS) protocols are designed to provide these features (SSL is the old name for what became TLS but many people still refer to TLS as SSL).
 
 Cassandra is written in Java. Java defines the JSSE framework which in turn uses the [Java Cryptography Architecture (JCA)](http://docs.oracle.com/javase/8/docs/technotes/guides/security/crypto/CryptoSpec.html#Design). JSSE uses cryptographic service providers from JCA. 
 
+If any of the above is new to you, please take a few minutes to read through the [TLS/SSL Java guide] (http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html). 
 
 #### Setting up client config
 
@@ -24,6 +26,7 @@ The client transport encryption protects data as it moves from clients to server
 The `client_encryption_options` are stored in the cassandra.yaml.
 
 
+#### Sample config
 ```
 
 # enable or disable client/server encryption.
@@ -44,10 +47,110 @@ client_encryption_options:
 
 ```
 
+Before we go into the details of setting up the cassandra.yaml file, let's create some trust stores, key stores, and export some keys. The following script generates cluster and client keys.
+
+#### setupkeys-cassandra-security.sh 
+```bash
+#!/bin/bash
+
+KEY_STORE_PATH="$PWD/resources/opt/cassandra/conf/certs"
+mkdir -p "$KEY_STORE_PATH"
+KEY_STORE="$KEY_STORE_PATH/cassandra.keystore"
+PKS_KEY_STORE="$KEY_STORE_PATH/cassandra.pks12.keystore"
+TRUST_STORE="$KEY_STORE_PATH/cassandra.truststore"
+PASSWORD=cassandra
+CLUSTER_NAME=test
+CLUSTER_PUBLIC_CERT="$KEY_STORE_PATH/CLUSTER_${CLUSTER_NAME}_PUBLIC.cer"
+CLIENT_PUBLIC_CERT="$KEY_STORE_PATH/CLIENT_${CLUSTER_NAME}_PUBLIC.cer"
+
+### Cluster key setup.
+# Create the cluster key for cluster communication.
+keytool -genkey -keyalg RSA -alias "${CLUSTER_NAME}_CLUSTER" -keystore "$KEY_STORE" -storepass "$PASSWORD" -keypass "$PASSWORD" \
+-dname "CN=CloudDurable Image $CLUSTER_NAME cluster, OU=Cloudurable, O=Cloudurable, L=San Francisco, ST=CA, C=USA, DC=cloudurable, DC=com" \
+-validity 36500
+
+# Create the public key for the cluster which is used to identify nodes.
+keytool -export -alias "${CLUSTER_NAME}_CLUSTER" -file "$CLUSTER_PUBLIC_CERT" -keystore "$KEY_STORE" \
+-storepass "$PASSWORD" -keypass "$PASSWORD" -noprompt
+
+# Import the identity of the cluster public cluster key into the trust store so that nodes can identify each other.
+keytool -import -v -trustcacerts -alias "${CLUSTER_NAME}_CLUSTER" -file "$CLUSTER_PUBLIC_CERT" -keystore "$TRUST_STORE" \
+-storepass "$PASSWORD" -keypass "$PASSWORD" -noprompt
+
+
+### Client key setup.
+# Create the client key for CQL.
+keytool -genkey -keyalg RSA -alias "${CLUSTER_NAME}_CLIENT" -keystore "$KEY_STORE" -storepass "$PASSWORD" -keypass "$PASSWORD" \
+-dname "CN=CloudDurable Image $CLUSTER_NAME client, OU=Cloudurable, O=Cloudurable, L=San Francisco, ST=CA, C=USA, DC=cloudurable, DC=com" \
+-validity 36500
+
+# Create the public key for the client to identify itself.
+keytool -export -alias "${CLUSTER_NAME}_CLIENT" -file "$CLIENT_PUBLIC_CERT" -keystore "$KEY_STORE" \
+-storepass "$PASSWORD" -keypass "$PASSWORD" -noprompt
+
+# Import the identity of the client pub  key into the trust store so nodes can identify this client.
+keytool -importcert -v -trustcacerts -alias "${CLUSTER_NAME}_CLIENT" -file "$CLIENT_PUBLIC_CERT" -keystore "$TRUST_STORE" \
+-storepass "$PASSWORD" -keypass "$PASSWORD" -noprompt
+
+
+
+keytool -importkeystore -srckeystore "$KEY_STORE" -destkeystore "$PKS_KEY_STORE" -deststoretype PKCS12 \
+-srcstorepass "$PASSWORD" -deststorepass "$PASSWORD"
+
+openssl pkcs12 -in "$PKS_KEY_STORE" -nokeys -out "${CLUSTER_NAME}_CLIENT.cer.pem" -passin pass:cassandra
+openssl pkcs12 -in "$PKS_KEY_STORE" -nodes -nocerts -out "${CLUSTER_NAME}_CLIENT.key.pem" -passin pass:cassandra
+
+
+```
+
+The [keytool](https://docs.oracle.com/javase/8/docs/technotes/tools/unix/keytool.html) utility ships with Java SDK. 
+
+We use this keytool command to create the cluster key.
+#### Create the cluster key 
+```
+keytool -genkey -keyalg RSA -alias "${CLUSTER_NAME}_CLUSTER" -keystore "$KEY_STORE" -storepass "$PASSWORD" -keypass "$PASSWORD" \
+-dname "CN=CloudDurable Image $CLUSTER_NAME cluster, OU=Cloudurable, O=Cloudurable, L=San Francisco, ST=CA, C=USA, DC=cloudurable, DC=com" \
+-validity 36500
+```
+
+Once we create the cluster key, we will want to export a public key from it. 
+
+#### Export a public key for the cluster key.
+```
+# Create the public key for the client to identify itself.
+keytool -export -alias "${CLUSTER_NAME}_CLIENT" -file "$CLIENT_PUBLIC_CERT" -keystore "$KEY_STORE" \
+-storepass "$PASSWORD" -keypass "$PASSWORD" -noprompt
+```
+
+Then we will import the public key into the trust store so that nodes can identify each other.
+
+#### Import public key for the cluster key into the trust store so nodes can identify each other
+```
+# Import the identity of the cluster public cluster key into the trust store so that nodes can identify each other.
+keytool -import -v -trustcacerts -alias "${CLUSTER_NAME}_CLUSTER" -file "$CLUSTER_PUBLIC_CERT" -keystore "$TRUST_STORE" \
+-storepass "$PASSWORD" -keypass "$PASSWORD" -noprompt
+```
+
+We perform the same three tasks for the client keys. Then lastly we create pem files for the client keys by exporting our Java JKS keystore as a PKCS12 trust store. 
+
+#### Creating client pem files
+```
+keytool -importkeystore -srcalias "${CLUSTER_NAME}_CLIENT" -srckeystore "$KEY_STORE" -destkeystore "$PKS_KEY_STORE" -deststoretype PKCS12 \
+-srcstorepass "$PASSWORD" -deststorepass "$PASSWORD"
+
+openssl pkcs12 -in "$PKS_KEY_STORE" -nokeys -out "$KEY_STORE_PATH/${CLUSTER_NAME}_CLIENT.cer.pem" -passin pass:cassandra
+openssl pkcs12 -in "$PKS_KEY_STORE" -nodes -nocerts -out "$KEY_STORE_PATH/${CLUSTER_NAME}_CLIENT.key.pem" -passin pass:cassandra
+
+```
+
 #### References
 
 * Carpenter, Jeff; Hewitt, Eben (2016-06-29). ***Cassandra: The Definitive Guide: Distributed Data at Web Scale.*** O'Reilly Media. 
 * https://developer.jboss.org/wiki/KeystoreFormatsJKSAndPEMCheatsheet
-* http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html#CreateKeystore
+* http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html
 * https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/FIPS.html
+* http://docs.datastax.com/en/archived/cassandra/2.0/cassandra/security/secureSSLNodeToNode_t.html
+* https://docs.datastax.com/en/cassandra/2.1/cassandra/security/secureSSLCertificates_t.html
+* https://docs.datastax.com/en/cassandra/2.1/cassandra/security/secureSSLClientToNode_t.html
+
 
