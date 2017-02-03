@@ -7,13 +7,12 @@ If possible, use no encryption for the `cluster transport` (`storage transport`)
 However, that is not always possible. You may work in an industry that requires the use of encrypted transports like the U.S. Health Insurance Portability and Accountability Act (HIPAA), Germany’s Federal Data Protection Act, 
 The Payment Card Industry Data Security Standard (PCI DSS), or U.S. Sarbanes-Oxley Act of 2002. Or you might work for a bank or other financial institution. Or it just might be a corporate policy to encrypt such transports.
 
-Another area of concern is authorization, and encrypted data at rest.
-Cassandra’s has essential security features: authentication, role-based authorization, transport encryption (JMX, client transport, cluster transport), as well as data at rest encryption (encrypting SSTables).
+Another area of concern is for compliance is authorization, and encrypted data at rest. Cassandra’s has essential security features: authentication, role-based authorization, transport encryption (JMX, client transport, cluster transport), as well as data at rest encryption (encrypting SSTables).
 
-This article will focus just on setting up encryption for the Cassandra `client transport` (CQL) and the `cluster transport`.
+This article will focus just on setting up encryption for the Cassandra `client transport` (CQL) and the `cluster transport`. Later articles will cover various aspects of compliance and encryption.
 
 #### Encrypting the transports
-Data that travels over the `client transport` across a network could be accessed by someone you don't want accessing said data with tools like wire shark. If data includes private information, SSN number, credentials (password, username), credit card numbers or account numbers, then we want to make that data unintelligible (encrypted) to any and all 3rd parties. This is especially important if we don't control the network. You can also use TLS to make sure the data has not been tampered with whilst traveling the network. The Secure Sockets Layer (SSL) and Transport Layer Security (TLS) protocols are designed to provide these features (SSL is the old name for what became TLS but many people still refer to TLS as SSL).
+Data that travels over the `client transport` across a network could be accessed by someone you don't want accessing said data with tools like [wire shark](https://www.wireshark.org/). If data includes private information, SSN number, credentials (password, username), credit card numbers or account numbers, then we want to make that data unintelligible (encrypted) to any and all 3rd parties. This is especially important if we don't control the network. You can also use TLS to make sure the data has not been tampered with whilst traveling the network. The Secure Sockets Layer (SSL) and Transport Layer Security (TLS) protocols are designed to provide these features (SSL is the old name for what became TLS but many people still refer to TLS as SSL).
 
 Cassandra is written in Java. Java defines the JSSE framework which in turn uses the [Java Cryptography Architecture (JCA)](http://docs.oracle.com/javase/8/docs/technotes/guides/security/crypto/CryptoSpec.html#Design). JSSE uses cryptographic service providers from JCA. 
 
@@ -24,6 +23,7 @@ If any of the above is new to you, please take a few minutes to read through the
 The client transport encryption protects data as it moves from clients to server nodes in the cluster. 
 
 The `client_encryption_options` are stored in the cassandra.yaml.
+Here is an example config.
 
 
 #### Sample config
@@ -145,7 +145,7 @@ openssl pkcs12 -in "$PKS_KEY_STORE" -nodes -nocerts -out "$KEY_STORE_PATH/${CLUS
 
 Here are the files that get generated.
 
-#### 
+#### Cert files, stores, private keys
 ```
 $ pwd
 ~/github/cassandra-image
@@ -169,7 +169,7 @@ For the [cassandra_image](https://github.com/cloudurable/cassandra-image) projec
 
 ## Use the keys that we setup.
 
-As part of the provision script for [cassandra_image](https://github.com/cloudurable/cassandra-image). We added the following:
+As part of the provision script for [cassandra_image](https://github.com/cloudurable/cassandra-image)(see [Setting up a Cassandra cluster with cassandra image and cassandra cloud project with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html)). We added the following:
 
 #### cassandra-image/scripts/040-install-certs.sh
 ```
@@ -223,6 +223,8 @@ client_encryption_options:
 
 
 Now let's test it.
+
+#### Testing that our Cassandra nodes can talk to each other
 ```
 $ vagrant up
 # Get a coffee and otherwise relax for a minute.
@@ -244,10 +246,9 @@ We can see that the servers in the cluster can connect to each other (see [Setti
 
 ## Setup csql client 
 
-We are doing this in OSX. In this example, we have the virtual machines running with Vagrant on VirtualBox.
-We can connect to those instances with Cassandra.
+We are doing this in OSX. In this example, we have the virtual machines running with ***Vagrant*** on ***VirtualBox***. We can connect to those instances with ***Cassandra***.
 
-Copy cert files so we can access them from the client.
+Let's copy cert files so we can access them from the client.
 
 #### Copy cert files created earlier.
 ```
