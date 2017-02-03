@@ -246,9 +246,9 @@ We can see that the servers in the cluster can connect to each other (see [Setti
 
 ## Setup csql client 
 
-We are doing this in OSX. In this example, we have the virtual machines running with ***Vagrant*** on ***VirtualBox***. We can connect to those instances with ***Cassandra***.
+We are doing this in OSX. In this example, we have the virtual machines running ***CentOS 7*** with ***Vagrant*** on ***VirtualBox***. We can connect to those instances with ***Cassandra*** `cqlsh`.
 
-Let's copy cert files so we can access them from the client.
+Let's copy cert files so we can access them from the client (MacBook pro / OSX).
 
 #### Copy cert files created earlier.
 ```
@@ -258,7 +258,7 @@ $ cp * /opt/cassandra/conf/certs
 ```
 
 
-Now we will create a [cqlshrc](https://docs.datastax.com/en/cql/3.3/cql/cql_reference/cqlshUsingCqlshrc.html).
+Now we will create a [cqlshrc](https://docs.datastax.com/en/cql/3.3/cql/cql_reference/cqlshUsingCqlshrc.html) which is a file that dictates how we connect to Cassandra. 
 
 #### Create the cqlshrc in  ~/.cassandra
 ```
@@ -287,7 +287,9 @@ usercert = /opt/cassandra/conf/certs/test_CLIENT.cer.pem
 
 ```
 
-Now let's test that the client connection works with SSL.
+Note we specify the nodes and we are using the pem file as our credentials via SSL to prove who we are instead of a username/password. (We could use both.) We need the `userkey` and `usercert` in the `cqlshrc` because we set `require_client_auth = true` in the `cassandra.yaml` file for the cluster nodes.
+
+Now let's test that the client connection works with SSL via ***cqlsh***.
 
 #### Testing client connection using cqlsh
 ```
@@ -302,7 +304,7 @@ is the cluster we setup in [Setting up a Cassandra cluster with cassandra image 
 
 ## Review
 We setup keys for client and clustering. We deployed keys to three Linux boxes using Vagrant provisioning. 
-We then setup `cqlsh` to use SSL.
+We then setup `cqlsh` to use SSL. We then logged into one of the nodes and checked that the network was setup with the `nodetool describecluster`. Then we locally setup `csqlsh` to connect to the cluster using SSL. 
 
 ## More to come. 
 
