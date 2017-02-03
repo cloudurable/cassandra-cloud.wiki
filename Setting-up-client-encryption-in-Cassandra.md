@@ -242,6 +242,48 @@ Cluster Information:
 
 We can see that the servers in the cluster can connect to each other (see [Setting up a Cassandra cluster with cassandra image and cassandra cloud project with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html)).
 
+## Setup csql client 
+
+
+Copy cert files.
+
+```
+
+$ cd ~/github/cassandra-image/resources/opt/cassandra/conf/certs
+$ mkdir /opt/cassandra/conf/cert
+$ cp * /opt/cassandra/conf/cert
+```
+
+
+
+```
+$ mkdir ~/.cassandra
+$ cd ~/.cassandra
+$ touch cqlshrc
+# edit this file
+```
+
+
+#### cqlshrc
+```
+
+[connection]
+hostname = 192.168.50.4
+port = 9042
+factory = cqlshlib.ssl.ssl_transport_factory
+
+
+[ssl]
+certfile =  /opt/cassandra/conf/certs/test_CLIENT.cer.pem
+# Optional, true by default
+validate = true
+# The next 2 lines must be provided when require_client_auth = true in the cassandra.yaml file
+userkey = /opt/cassandra/conf/certs/test_CLIENT.key.pem
+usercert = /opt/cassandra/conf/certs/test_CLIENT.cer.pem
+
+```
+
+
 
 
 #### References
