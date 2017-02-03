@@ -250,8 +250,8 @@ Copy cert files.
 ```
 
 $ cd ~/github/cassandra-image/resources/opt/cassandra/conf/certs
-$ mkdir /opt/cassandra/conf/cert
-$ cp * /opt/cassandra/conf/cert
+$ mkdir /opt/cassandra/conf/certs
+$ cp * /opt/cassandra/conf/certs
 ```
 
 
