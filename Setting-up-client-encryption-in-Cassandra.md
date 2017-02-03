@@ -221,6 +221,29 @@ client_encryption_options:
     protocol: TLS
 ```
 
+
+Now let's test it.
+```
+$ vagrant up
+# Get a coffee and otherwise relax for a minute.
+# Now log into one of the nodes.
+$ vagrant ssh node0
+
+# Now check to see if the cluster is formed. 
+[vagrant@localhost ~]$ /opt/cassandra/bin/nodetool describecluster
+Cluster Information:
+	Name: test
+	Snitch: org.apache.cassandra.locator.DynamicEndpointSnitch
+	Partitioner: org.apache.cassandra.dht.Murmur3Partitioner
+	Schema versions:
+		86afa796-d883-3932-aa73-6b017cef0d19: [192.168.50.4, 192.168.50.5, 192.168.50.6]
+
+```
+
+We can see that the servers in the cluster can connect to each other (see [Setting up a Cassandra cluster with cassandra image and cassandra cloud project with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html)).
+
+
+
 #### References
 
 * Carpenter, Jeff; Hewitt, Eben (2016-06-29). ***Cassandra: The Definitive Guide: Distributed Data at Web Scale.*** O'Reilly Media. 
