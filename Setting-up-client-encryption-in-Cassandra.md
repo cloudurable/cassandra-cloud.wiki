@@ -244,18 +244,22 @@ We can see that the servers in the cluster can connect to each other (see [Setti
 
 ## Setup csql client 
 
+We are doing this in OSX. In this example, we have the virtual machines running with Vagrant on VirtualBox.
+We can connect to those instances with Cassandra.
 
-Copy cert files.
+Copy cert files so we can access them from the client.
 
+#### Copy cert files created earlier.
 ```
-
 $ cd ~/github/cassandra-image/resources/opt/cassandra/conf/certs
 $ mkdir /opt/cassandra/conf/certs
 $ cp * /opt/cassandra/conf/certs
 ```
 
 
+Now we will create a [cqlshrc](https://docs.datastax.com/en/cql/3.3/cql/cql_reference/cqlshUsingCqlshrc.html).
 
+#### Create the cqlshrc in  ~/.cassandra
 ```
 $ mkdir ~/.cassandra
 $ cd ~/.cassandra
@@ -264,7 +268,7 @@ $ touch cqlshrc
 ```
 
 
-#### cqlshrc
+#### ~/.cassandra/cqlshrc contents
 ```
 
 [connection]
@@ -275,15 +279,33 @@ factory = cqlshlib.ssl.ssl_transport_factory
 
 [ssl]
 certfile =  /opt/cassandra/conf/certs/test_CLIENT.cer.pem
-# Optional, true by default
-validate = true
-# The next 2 lines must be provided when require_client_auth = true in the cassandra.yaml file
+validate = false
+# Next 2 lines must be provided when require_client_auth = true in the cassandra.yaml file
 userkey = /opt/cassandra/conf/certs/test_CLIENT.key.pem
 usercert = /opt/cassandra/conf/certs/test_CLIENT.cer.pem
 
 ```
 
+Now let's test that the client connection works with SSL.
 
+#### Testing client connection using cqlsh
+```
+$ /opt/cassandra/bin/cqlsh --ssl 
+Connected to test at 192.168.50.4:9042.
+[cqlsh 5.0.1 | Cassandra 3.9 | CQL spec 3.4.2 | Native protocol v4]
+Use HELP for help.
+```
+
+Notice we can connect to Cassandra using SSL.  Notice that we are connected to the `test` cluster, which 
+is the cluster we setup in [Setting up a Cassandra cluster with cassandra image and cassandra cloud project with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html).
+
+## Review
+We setup keys for client and clustering. We deployed keys to three Linux boxes using Vagrant provisioning. 
+We then setup `cqlsh` to use SSL.
+
+## More to come. 
+
+Check back with us at the [Cloudurable blog](http://cloudurable.com/blog/index.html) to find out more about `cassandra-image` and `cassandra-cloud`.
 
 
 #### References
@@ -297,4 +319,5 @@ usercert = /opt/cassandra/conf/certs/test_CLIENT.cer.pem
 * https://docs.datastax.com/en/cassandra/2.1/cassandra/security/secureSSLClientToNode_t.html
 * [Using cqlsh with SSL](https://docs.datastax.com/en/cassandra/3.0/cassandra/configuration/secureCqlshSSL.html)
 * [Setting up a Cassandra cluster with cassandra image and cassandra cloud project with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html)
+* [Configuring cqlsh from a file](https://docs.datastax.com/en/cql/3.3/cql/cql_reference/cqlshUsingCqlshrc.html).
 
