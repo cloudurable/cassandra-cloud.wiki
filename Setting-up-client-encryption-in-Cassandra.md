@@ -307,12 +307,18 @@ We then setup `cqlsh` to use SSL.
 
 Check back with us at the [Cloudurable blog](http://cloudurable.com/blog/index.html) to find out more about `cassandra-image` and `cassandra-cloud`.
 
+## About Cloudurable
+[Cloudurable](http://cloudurable.com/) provides AMIs, cloudformation templates and monitoring tools 
+to support [Cassandra in production running in EC2](http://cloudurable.com/services/index.html). 
+We also teach advanced [Cassandra courses which teaches how one could develop, support and deploy Cassandra to production in AWS EC2](http://cloudurable.com/cassandra-course/index.html). 
+
+
 
 #### References
 
 * Carpenter, Jeff; Hewitt, Eben (2016-06-29). ***Cassandra: The Definitive Guide: Distributed Data at Web Scale.*** O'Reilly Media. 
 * https://developer.jboss.org/wiki/KeystoreFormatsJKSAndPEMCheatsheet
-* http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html
+* [Java SSL support](http://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html)
 * https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/FIPS.html
 * http://docs.datastax.com/en/archived/cassandra/2.0/cassandra/security/secureSSLNodeToNode_t.html
 * https://docs.datastax.com/en/cassandra/2.1/cassandra/security/secureSSLCertificates_t.html
