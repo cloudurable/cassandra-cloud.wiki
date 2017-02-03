@@ -253,5 +253,6 @@ We can see that the servers in the cluster can connect to each other (see [Setti
 * http://docs.datastax.com/en/archived/cassandra/2.0/cassandra/security/secureSSLNodeToNode_t.html
 * https://docs.datastax.com/en/cassandra/2.1/cassandra/security/secureSSLCertificates_t.html
 * https://docs.datastax.com/en/cassandra/2.1/cassandra/security/secureSSLClientToNode_t.html
+* [Using cqlsh with SSL](https://docs.datastax.com/en/cassandra/3.0/cassandra/configuration/secureCqlshSSL.html)
 * [Setting up a Cassandra cluster with cassandra image and cassandra cloud project with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html)
 
